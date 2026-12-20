@@ -53,12 +53,27 @@ create policy "own cards remove" on public.owned_cards for delete using (auth.ui
 drop policy if exists "own squads all" on public.squads;
 create policy "own squads all" on public.squads for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
--- Players can't make themselves admin: they may only update these three columns.
--- (is_admin can only be changed from the dashboard or this SQL editor.)
-revoke update on public.profiles from authenticated, anon;
+drop policy if exists "own profile create" on public.profiles;
+create policy "own profile create" on public.profiles for insert with check (auth.uid() = id);
+
+-- 5. API ACCESS: newer Supabase projects don't expose tables automatically, so grant
+--    logged-in players access explicitly (the row rules above still limit them to
+--    their own rows). Guests ("anon") get nothing.
+grant usage on schema public to anon, authenticated;
+revoke all on public.profiles, public.owned_cards, public.squads from anon;
+grant select, insert, delete on public.owned_cards to authenticated;
+grant select, insert, update, delete on public.squads to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
+-- Profiles: players can read their own, create it if missing, and update only these
+-- three columns — so nobody can make themselves admin (is_admin can only be
+-- changed from the dashboard or this SQL editor).
+revoke all on public.profiles from authenticated;
+grant select on public.profiles to authenticated;
+grant insert (id) on public.profiles to authenticated;
 grant update (club_name, coins, starter_claimed) on public.profiles to authenticated;
 
--- 5. NEW ACCOUNTS: create the profile automatically (10,000 coins, starter pack unclaimed)
+-- 6. NEW ACCOUNTS: create the profile automatically (10,000 coins, starter pack unclaimed)
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql

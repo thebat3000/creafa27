@@ -20,6 +20,7 @@ FUT.auth = (function () {
     if (m.includes("rate limit") || m.includes("too many")) return "Too many attempts. Wait a minute and try again.";
     if (m.includes("failed to fetch") || m.includes("network")) return "Can't reach the server. Check your internet connection.";
     if (m.includes("relation") && m.includes("does not exist")) return "The database isn't set up yet. Run supabase/schema.sql in the Supabase SQL Editor.";
+    if (m.includes("permission denied")) return "The database is missing permissions. Run the latest supabase/schema.sql in the Supabase SQL Editor, then log in.";
     return (err && err.message) || "Something went wrong. Please try again.";
   }
 
