@@ -33,6 +33,9 @@
   }
   document.body.classList.remove("booting");
 
+  // Some tabs are only for certain accounts (e.g. Admin)
+  FUT.modes = FUT.modes.filter(m => !m.visible || m.visible());
+
   FUT.modes.forEach(m => {
     const b = document.createElement("button");
     b.type = "button";
@@ -50,4 +53,7 @@
 
   const initial = FUT.modes.find(m => m.id === location.hash.slice(1)) ? location.hash.slice(1) : FUT.modes[0].id;
   show(initial);
+
+  // Logged-in players: watch for gifts from the admin
+  if (FUT.cloud.isCloud()) FUT.gifts.start();
 })();

@@ -17,6 +17,9 @@ One-time setup in the Supabase dashboard:
 3. Sign up on the site, then make yourself admin (shows admin tools):
    `update public.profiles set is_admin = true where id = (select id from auth.users where email = 'YOUR EMAIL');`
 
+4. **Admin gifts** (Admin tab: send coins/cards to any player): run `supabase/admin-gifts.sql` once
+   (already included in `schema.sql` for fresh setups).
+
 The connection settings live in `js/config.js` (the publishable key is meant to be public; never put the secret key there).
 
 ## Run it locally
@@ -55,6 +58,9 @@ js/app.js                Tab router (builds tabs from FUT.modes) — waits for l
 js/config.js             Supabase URL + publishable key
 js/core/cloud.js         Login + saving to the database
 js/ui/auth.js            Login / sign-up screen and account button
+js/ui/gifts.js           "You got a gift" popup (checks every minute)
+js/modes/admin.js        Admin tab (admins only): send coins and cards to players
+supabase/admin-gifts.sql Admin gift functions + safer coin saving
 supabase/schema.sql      Database tables + security rules (run once in Supabase)
 ```
 

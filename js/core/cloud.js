@@ -116,6 +116,58 @@ FUT.cloud = (function () {
     }, 400);
   }
 
+  // Coins are saved as changes ("-1000"), applied by the database to the real
+  // balance, so a gift that lands while you're playing is never overwritten.
+  // Calls run one after another; resolves with the balance in the database.
+  let coinQueue = Promise.resolve();
+  function changeCoins(delta) {
+    if (!canWrite() || !delta) return Promise.resolve(null);
+    coinQueue = coinQueue.then(async () => {
+      const { data, error } = await client.rpc("change_my_coins", { delta });
+      if (error) {
+        // Database not upgraded yet (admin-gifts.sql not run): fall back to saving the balance
+        if (/change_my_coins|function/i.test(error.message || "")) {
+          await client.from("profiles").update({ coins: FUT.wallet.get() }).eq("id", user.id);
+          return null;
+        }
+        fail("your coins", error); return null;
+      }
+      return typeof data === "number" ? data : (Array.isArray(data) ? data[0] : null);
+    });
+    return coinQueue;
+  }
+
+  /* ---------- gifts (sent by an admin) ---------- */
+  async function unseenGifts() {
+    if (!canWrite()) return [];
+    const { data, error } = await client.from("gifts").select("id, coins, player_ids, message, created_at")
+      .eq("to_user", user.id).eq("seen", false).order("id");
+    if (error) return []; // table not there yet: no gifts
+    return data;
+  }
+  async function markGiftsSeen(ids) {
+    if (!canWrite() || !ids.length) return;
+    await client.from("gifts").update({ seen: true }).in("id", ids).eq("to_user", user.id);
+  }
+
+  /* ---------- admin ---------- */
+  async function adminListPlayers() {
+    const { data, error } = await client.rpc("admin_list_players");
+    if (error) throw error;
+    return data;
+  }
+  async function adminGift(target, coins, playerIds, note) {
+    const { data, error } = await client.rpc("admin_gift", { target, add_coins: coins, give_players: playerIds, note });
+    if (error) throw error;
+    return data;
+  }
+  async function adminRecentGifts(limit = 25) {
+    const { data, error } = await client.from("gifts").select("id, to_user, coins, player_ids, message, created_at")
+      .order("id", { ascending: false }).limit(limit);
+    if (error) throw error;
+    return data;
+  }
+
   async function addCards(items) {
     if (!canWrite()) return;
     const rows = items.map(it => ({ user_id: user.id, player_id: it.id, obtained_at: new Date(it.at).toISOString() }));
@@ -149,7 +201,8 @@ FUT.cloud = (function () {
 
   return {
     available, currentSession, signIn, signUp, signOut, useSession, useGuest, loadAll,
-    saveProfile, addCards, removeAllCards, saveSquad, toast,
+    saveProfile, addCards, removeAllCards, saveSquad, toast, changeCoins,
+    unseenGifts, markGiftsSeen, adminListPlayers, adminGift, adminRecentGifts,
     isCloud, setReady: v => { ready = v; },
     get user() { return user; },
     get profile() { return profile; },
