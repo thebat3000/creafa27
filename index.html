@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CREAFA 27 Squad Builder</title>
+  <meta name="claude:search" content="CREAFA 27 Squad Builder: a football squad builder in the style of Futhead and FIFA Ultimate Team. Pick custom players for an XI on a striped green pitch, switch formations, and see live squad rating and team/country chemistry dots. Dark theme with gold, silver and bronze player cards.">
+  <meta name="theme-color" content="#0d0f14">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/packs.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">27</span>CREAFA 27 <b>Squad Builder</b></div>
+    <nav class="tabs" role="tablist" data-tabs></nav>
+  </header>
+
+  <main data-main></main>
+
+  <!-- Plain scripts (no ES modules) so the site also runs from file:// without CORS errors.
+       Order matters: data → core → ui → modes → app -->
+  <script src="js/data/meta.js"></script>
+  <script src="js/data/players.js"></script>
+  <script src="js/core/formations.js"></script>
+  <script src="js/core/chemistry.js"></script>
+  <script src="js/core/club.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/core/wallet.js"></script>
+  <script src="js/core/packs.js"></script>
+  <script src="js/ui/card.js"></script>
+  <script src="js/ui/viewer.js"></script>
+  <script src="js/ui/pack-art.js"></script>
+  <script src="js/ui/picker.js"></script>
+  <script src="js/modes/squad-builder.js"></script>
+  <script src="js/modes/club.js"></script>
+  <script src="js/modes/pack-opener.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
