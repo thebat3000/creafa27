@@ -29,8 +29,9 @@ FUT.modes.push({
           <div class="coins" aria-label="Coin balance"><i class="coin"></i><b data-coins></b></div>
         </header>
         ${PACKS.map(p => `
-          <article class="pack-tile theme-${p.theme}" data-pack="${p.id}">
-            <div class="pack-tile-art"><div class="pk-float">${FUT.packArt(p.theme)}</div></div>
+          <article class="pack-tile theme-${p.theme}" data-pack="${p.id}"${p.starter ? " hidden" : ""}>
+            ${p.starter ? `<span class="pack-ribbon">Welcome gift</span>` : ""}
+            <div class="pack-tile-art"><div class="pk-float">${FUT.packArt(p.theme, p.size)}</div></div>
             <div class="pack-info">
               <h3>${esc(p.name)}</h3>
               <p class="muted">${esc(p.blurb)}</p>
@@ -39,11 +40,13 @@ FUT.modes.push({
                   `<li><span class="odds-dot t-${t.toLowerCase()}"></span>${t}<b>${v}%</b></li>`).join("")}
               </ul>
               <p class="odds-note muted">Odds are per card.</p>
-              <button class="btn btn-primary btn-buy" data-buy="${p.id}"><span>Buy</span><span class="price">${coinTag(p.price)}</span></button>
+              <button class="btn btn-primary btn-buy" data-buy="${p.id}">${p.price
+                ? `<span>Buy</span><span class="price">${coinTag(p.price)}</span>`
+                : `<span>Open free pack</span>`}</button>
               <p class="shop-msg" role="status"></p>
             </div>
           </article>`).join("")}
-        <button class="link-btn" data-reset>Reset coins to ${fmt(W.START)}</button>
+        ${FUT.cloud.isAdmin() ? `<button class="link-btn" data-reset>Reset coins to ${fmt(W.START)}</button>` : ""}
       </section>`;
 
     const coinsEl = container.querySelector("[data-coins]");
@@ -59,8 +62,18 @@ FUT.modes.push({
     W.subscribe(renderCoins);
     renderCoins(W.get());
 
+    // Starter pack: shown until this club has opened it
+    function renderStarter() {
+      PACKS.filter(p => p.starter).forEach(p => {
+        container.querySelector(`[data-pack="${p.id}"]`).hidden = FUT.club.starterClaimed();
+      });
+    }
+    FUT.club.subscribe(renderStarter);
+    renderStarter();
+
     container.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click", () => buy(b.dataset.buy)));
-    container.querySelector("[data-reset]").addEventListener("click", () => W.reset());
+    const resetBtn = container.querySelector("[data-reset]");
+    if (resetBtn) resetBtn.addEventListener("click", () => W.reset());
 
     /* ---------- Opening stage (built once, reused) ---------- */
     const stage = el("div", "pack-stage");
@@ -97,6 +110,7 @@ FUT.modes.push({
 
     function renderAgain() {
       if (!lastPack) return;
+      againBtn.hidden = !!lastPack.starter; // only one starter pack
       againBtn.innerHTML = `Open another · ${coinTag(lastPack.price)}`;
       againBtn.disabled = W.get() < lastPack.price;
     }
@@ -126,7 +140,11 @@ FUT.modes.push({
 
     function buy(packId) {
       const pack = FUT.packs.PACKS[packId];
-      if (!pack || !W.spend(pack.price)) return;
+      if (!pack) return;
+      if (pack.starter) {
+        if (FUT.club.starterClaimed()) return;
+        FUT.club.claimStarter();
+      } else if (!W.spend(pack.price)) return;
       lastPack = pack;
       const picks = FUT.packs.open(pack.id);
       // Cards go into your club immediately (kept even if you skip or close)
@@ -144,9 +162,9 @@ FUT.modes.push({
       stage.className = "pack-stage theme-" + pack.theme;
       const t = tearPolys();
       pk.innerHTML = `
-        <div class="pk-piece pk-body" style="clip-path:${t.body}">${FUT.packArt(pack.theme)}</div>
+        <div class="pk-piece pk-body" style="clip-path:${t.body}">${FUT.packArt(pack.theme, pack.size)}</div>
         <div class="pk-glow"></div>
-        <div class="pk-piece pk-top" style="clip-path:${t.top}">${FUT.packArt(pack.theme)}</div>`;
+        <div class="pk-piece pk-top" style="clip-path:${t.top}">${FUT.packArt(pack.theme, pack.size)}</div>`;
       renderAgain();
       stage.hidden = false;
       document.body.classList.add("modal-open");
@@ -172,6 +190,7 @@ FUT.modes.push({
 
     function buildRow(picks, newIds = new Set()) {
       row.innerHTML = "";
+      row.dataset.count = picks.length;
       picks.forEach((p, i) => {
         const tier = FUT.packs.tierOf(p).toLowerCase();
         const slot = el("button", "rv-slot t-" + tier);

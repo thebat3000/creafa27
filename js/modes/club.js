@@ -49,13 +49,14 @@ FUT.modes.push({
         </header>
         <div class="club-grid" data-grid></div>
 
-        <section class="admin-box" aria-label="Admin tools">
+        <section class="admin-box" aria-label="Admin tools"${FUT.cloud.isAdmin() ? "" : " hidden"}>
           <h3>Admin · testing only</h3>
           <p class="muted">These change your saved data in this browser. Click twice to confirm.</p>
           <div class="admin-actions">
             <button class="btn btn-danger" data-admin="reset">Remove all owned cards</button>
             <button class="btn" data-admin="all">Give me every card</button>
             <button class="btn" data-admin="coins">Reset coins to ${FUT.wallet.format(FUT.wallet.START)}</button>
+            <button class="btn" data-admin="starter">Give back the starter pack</button>
           </div>
           <p class="admin-msg" role="status" data-admin-msg></p>
         </section>
@@ -114,8 +115,8 @@ FUT.modes.push({
         const empty = el("div", "club-empty", `
           <div class="pk-float">${FUT.packArt("gold")}</div>
           <h3>Your club is empty</h3>
-          <p class="muted">Open packs in the Store. Every card you pull lands here and can go in your squad.</p>`);
-        const go = el("button", "btn btn-primary", "Go to the Store");
+          <p class="muted">${FUT.club.starterClaimed() ? "Open packs in the Store." : "Your <b>free starter pack</b> is waiting in the Store."} Every card you pull lands here and can go in your squad.</p>`);
+        const go = el("button", "btn btn-primary", FUT.club.starterClaimed() ? "Go to the Store" : "Open my free starter pack");
         go.type = "button";
         go.addEventListener("click", () => { location.hash = "packs"; });
         empty.appendChild(go);
@@ -149,6 +150,7 @@ FUT.modes.push({
     const ACTIONS = {
       reset: { confirm: "Click again to remove every card", run: () => FUT.club.reset(), done: "All owned cards removed. Your squad has been emptied too." },
       all:   { confirm: "Click again to add every card",    run: () => FUT.club.giveAll(), done: "Every player added to your club." },
+      starter: { confirm: "Click again to give it back", run: () => FUT.club.resetStarter(), done: "The free starter pack is back in the Store." },
       coins: { confirm: "Click again to reset coins",       run: () => FUT.wallet.reset(), done: `Coins reset to ${FUT.wallet.format(FUT.wallet.START)}.` }
     };
     container.querySelectorAll("[data-admin]").forEach(btn => {

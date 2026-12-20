@@ -42,6 +42,21 @@
 .pk-float { width: 180px; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 22px 30px rgba(0,0,0,.5)); }
 .pk-float svg, .pk-piece svg { display: block; width: 100%; height: auto; }
 .theme-gold.pack-tile .pk-float { filter: drop-shadow(0 18px 40px rgba(232,194,90,.3)); }
+.pack-tile { position: relative; }
+.pack-ribbon {
+  position: absolute; top: -10px; left: 24px; background: #3fd58a; color: #05240f; font-size: 11px; font-weight: 900;
+  letter-spacing: 1px; text-transform: uppercase; padding: 4px 12px; border-radius: 99px; box-shadow: 0 4px 12px rgba(0,0,0,.4);
+}
+.theme-starter.pack-tile {
+  background: radial-gradient(600px 300px at 15% 50%, rgba(63,213,138,.22), transparent 70%), var(--panel);
+  border-color: #1f5a3c;
+}
+.theme-starter.pack-tile h3 { color: #6ff0a8; }
+.theme-starter.pack-tile .pk-float { filter: drop-shadow(0 18px 40px rgba(63,213,138,.35)); }
+.pack-stage.theme-starter .pk-body { filter: drop-shadow(0 20px 60px rgba(63,213,138,.45)); }
+.pack-stage.theme-starter { background: radial-gradient(ellipse at 50% 45%, #0f2e22 0%, #05090a 72%); }
+.reveal-row[data-count="5"] .rv-slot { width: min(175px, 17.5vw); }
+.reveal-row[data-count="5"] { gap: clamp(8px, 1.6vw, 22px); }
 .theme-christmas.pack-tile {
   background:
     radial-gradient(600px 300px at 15% 50%, rgba(212,20,47,.28), transparent 70%),

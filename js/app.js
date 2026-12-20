@@ -3,8 +3,9 @@
  * Builds the tab bar from FUT.modes and mounts each mode lazily on first visit.
  * To add a mode: create js/modes/<name>.js that pushes { id, label, mount(el) }
  * onto FUT.modes, and add a <script> tag for it in index.html.
+ * Waits for FUT.auth.start() (log in or guest) before building anything.
  */
-(function () {
+(async function () {
   const tabs = document.querySelector("[data-tabs]");
   const main = document.querySelector("[data-main]");
   const mounted = {};
@@ -23,6 +24,14 @@
     tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.mode === id));
     if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
   }
+
+  try {
+    await FUT.auth.start();
+  } catch (err) {
+    console.error(err);
+    FUT.cloud.useGuest();
+  }
+  document.body.classList.remove("booting");
 
   FUT.modes.forEach(m => {
     const b = document.createElement("button");

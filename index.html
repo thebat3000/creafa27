@@ -9,20 +9,25 @@
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/packs.css">
 </head>
-<body>
+<body class="booting">
   <header class="topbar">
     <div class="brand"><span class="brand-mark">27</span>CREAFA 27 <b>Squad Builder</b></div>
     <nav class="tabs" role="tablist" data-tabs></nav>
   </header>
 
   <main data-main></main>
+  <div class="boot-loader" aria-hidden="true"><span class="brand-mark">27</span></div>
 
   <!-- Plain scripts (no ES modules) so the site also runs from file:// without CORS errors.
        Order matters: data → core → ui → modes → app -->
+  <!-- Supabase (accounts + database). If it can't load, the site runs in guest mode. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/data/meta.js"></script>
   <script src="js/data/players.js"></script>
   <script src="js/core/formations.js"></script>
   <script src="js/core/chemistry.js"></script>
+  <script src="js/core/cloud.js"></script>
   <script src="js/core/club.js"></script>
   <script src="js/core/store.js"></script>
   <script src="js/core/wallet.js"></script>
@@ -30,6 +35,7 @@
   <script src="js/ui/card.js"></script>
   <script src="js/ui/viewer.js"></script>
   <script src="js/ui/pack-art.js"></script>
+  <script src="js/ui/auth.js"></script>
   <script src="js/ui/picker.js"></script>
   <script src="js/modes/squad-builder.js"></script>
   <script src="js/modes/club.js"></script>

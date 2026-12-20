@@ -3,6 +3,22 @@
 A static, Futhead-style squad builder for custom players, teams and countries.
 Plain HTML/CSS/JS, so it needs no build step, backend or accounts.
 
+## Live site
+**https://thebat3000.github.io/creafa27/** (GitHub Pages, deploys from `main`).
+
+## Accounts (Supabase)
+Players log in with email + password; their club, coins, cards and squads are saved to their account.
+People can also **play as guest** (saved only in that browser). If Supabase can't be reached, the site runs in guest mode.
+
+One-time setup in the Supabase dashboard:
+1. **SQL Editor → New query** → paste `supabase/schema.sql` → **Run**.
+2. **Authentication → Sign In / Providers → Email** → turn **off "Confirm email"** → Save.
+   (The free built-in email service only delivers to your own Supabase team, so friends couldn't confirm.)
+3. Sign up on the site, then make yourself admin (shows admin tools):
+   `update public.profiles set is_admin = true where id = (select id from auth.users where email = 'YOUR EMAIL');`
+
+The connection settings live in `js/config.js` (the publishable key is meant to be public; never put the secret key there).
+
 ## Run it locally
 **Unzip first.** Right-click the zip → Extract All, then open `index.html` from the extracted folder. Opening it from inside the zip shows a blank page.
 
@@ -35,7 +51,11 @@ js/modes/squad-builder.js  Squad Builder + Fantasy Lineup tabs (same screen, dif
 js/modes/club.js         My Club tab (owned cards, sort, admin tools)
 js/modes/pack-opener.js    Pack Opener tab: shop + opening animation
 css/packs.css            Pack shop and opening animation styles
-js/app.js                Tab router (builds tabs from FUT.modes)
+js/app.js                Tab router (builds tabs from FUT.modes) — waits for login first
+js/config.js             Supabase URL + publishable key
+js/core/cloud.js         Login + saving to the database
+js/ui/auth.js            Login / sign-up screen and account button
+supabase/schema.sql      Database tables + security rules (run once in Supabase)
 ```
 
 ## Adding players

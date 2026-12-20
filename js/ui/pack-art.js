@@ -1,7 +1,8 @@
 /*
  * PACK ART
  * FUT.packArt(theme) → SVG markup for a foil trading-card pack with crimped,
- * serrated top and bottom edges. Themes: "gold" (CREAFA Pack), "christmas".
+ * serrated top and bottom edges. Themes: "gold" (CREAFA Pack), "christmas", "starter".
+ * FUT.packArt(theme, size) — size sets the "N PLAYERS" label (default 3).
  * Drawn in code (no image files) so it stays sharp at any size.
  */
 window.FUT = window.FUT || {};
@@ -31,7 +32,7 @@ FUT.packArt = (function () {
     gold: {
       foil: ["#fff3c4", "#f0c75a", "#c8972a", "#8a6612"],
       crimp: "#6e4f0c",
-      art(id) {
+      art(id, n) {
         return `
           <g opacity=".16" stroke="#fff" stroke-width="1.2">
             ${Array.from({ length: 22 }, (_, i) => `<line x1="${-100 + i * 18}" y1="300" x2="${i * 18 + 60}" y2="0"/>`).join("")}
@@ -42,13 +43,13 @@ FUT.packArt = (function () {
           <text x="100" y="150" text-anchor="middle" font-size="42" font-weight="900" fill="url(#ring${id})">27</text>
           <text x="100" y="212" text-anchor="middle" font-size="24" font-weight="900" letter-spacing="5" fill="#3a2a00">PACK</text>
           <rect x="52" y="226" width="96" height="20" rx="10" fill="#3a2a00"/>
-          <text x="100" y="240" text-anchor="middle" font-size="10" font-weight="800" letter-spacing="2" fill="#fbe9a4">3 PLAYERS</text>`;
+          <text x="100" y="240" text-anchor="middle" font-size="10" font-weight="800" letter-spacing="2" fill="#fbe9a4">${n} PLAYERS</text>`;
       }
     },
     christmas: {
       foil: ["#ff5a6e", "#d4142f", "#a00e25", "#5e0716"],
       crimp: "#0d4a2a",
-      art(id) {
+      art(id, n) {
         const flakes = [[30, 50, 6, .55], [168, 44, 5, .5], [22, 175, 4, .4], [178, 160, 7, .55], [45, 250, 5, .45],
           [160, 235, 4, .4], [140, 75, 3, .4], [62, 100, 3, .35], [176, 102, 3, .35]]
           .map(f => snowflake(...f)).join("");
@@ -68,12 +69,31 @@ FUT.packArt = (function () {
           <text x="100" y="80" text-anchor="middle" font-size="12" font-weight="900" letter-spacing="6" fill="#ffd76a">SPECIAL</text>
           <path d="M0,250 q20,-14 40,-4 t40,-2 t40,2 t40,-6 t40,2 V300 H0z" fill="#fff" opacity=".92"/>
           <rect x="52" y="214" width="96" height="20" rx="10" fill="#0f5132" stroke="#ffd76a" stroke-width="1.2"/>
-          <text x="100" y="228" text-anchor="middle" font-size="10" font-weight="800" letter-spacing="2" fill="#fff4c9">3 PLAYERS</text>`;
+          <text x="100" y="228" text-anchor="middle" font-size="10" font-weight="800" letter-spacing="2" fill="#fff4c9">${n} PLAYERS</text>`;
       }
     }
   };
 
-  return function packArt(theme = "gold") {
+  THEMES.starter = {
+    foil: ["#c9ffe2", "#3fd58a", "#13985a", "#08502f"],
+    crimp: "#063a22",
+    art(id, n) {
+      return `
+        <g opacity=".14" fill="#fff">
+          ${Array.from({ length: 8 }, (_, r) => Array.from({ length: 6 }, (_, c) =>
+            `<circle cx="${c * 36 + (r % 2) * 18 + 10}" cy="${r * 38 + 40}" r="3"/>`).join("")).join("")}
+        </g>
+        <text x="100" y="58" text-anchor="middle" font-size="14" font-weight="900" letter-spacing="4" fill="#06301b">CREAFA 27</text>
+        <circle cx="100" cy="132" r="46" fill="#06301b" stroke="url(#ring${id})" stroke-width="7"/>
+        <path d="M100,104 c14,8 22,8 28,6 c0,22 -8,40 -28,52 c-20,-12 -28,-30 -28,-52 c6,2 14,2 28,-6z" fill="url(#ring${id})"/>
+        <text x="100" y="144" text-anchor="middle" font-size="26" font-weight="900" fill="#06301b">${n}</text>
+        <text x="100" y="206" text-anchor="middle" font-size="22" font-weight="900" letter-spacing="3" fill="#06301b">STARTER</text>
+        <rect x="58" y="218" width="84" height="20" rx="10" fill="#06301b"/>
+        <text x="100" y="232" text-anchor="middle" font-size="10" font-weight="800" letter-spacing="2" fill="#c9ffe2">FREE · ${n} PLAYERS</text>`;
+    }
+  };
+
+  return function packArt(theme = "gold", size = 3) {
     const t = THEMES[theme] || THEMES.gold;
     const id = ++uid;
     const shape = outline();
@@ -97,7 +117,7 @@ FUT.packArt = (function () {
   </defs>
   <g clip-path="url(#clip${id})">
     <rect width="${W}" height="${H}" fill="url(#foil${id})"/>
-    ${t.art(id)}
+    ${t.art(id, size)}
     <rect y="0" width="${W}" height="${CRIMP}" fill="url(#crimp${id})"/>
     <rect y="${H - CRIMP}" width="${W}" height="${CRIMP}" fill="url(#crimp${id})"/>
     <rect y="${CRIMP}" width="${W}" height="1.5" fill="#000" opacity=".18"/>

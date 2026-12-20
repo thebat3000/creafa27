@@ -12,6 +12,16 @@ FUT.packs = (function () {
 
   // Odds are per card, in percent. "Special" = any non Bronze/Silver/Gold card.
   const PACKS = {
+    starter: {
+      id: "starter",
+      name: "Starter Pack",
+      theme: "starter",
+      blurb: "A free welcome pack for every new club: 5 players to get your squad started. One per club.",
+      price: 0,
+      size: 5,
+      starter: true,
+      odds: { Bronze: 40, Silver: 40, Gold: 17, Special: 3 }
+    },
     creafa: {
       id: "creafa",
       name: "CREAFA Pack",

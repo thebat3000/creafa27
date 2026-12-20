@@ -1,6 +1,6 @@
 /*
  * WALLET
- * Coin balance, saved in this browser. Later: earn coins, sell cards, etc.
+ * Coin balance. Guest: saved in this browser. Logged in: saved to your account (FUT.cloud).
  */
 window.FUT = window.FUT || {};
 
@@ -15,7 +15,10 @@ FUT.wallet = (function () {
     if (Number.isFinite(saved) && saved >= 0) coins = saved;
   } catch (e) {}
 
-  function save() { try { localStorage.setItem(KEY, String(coins)); } catch (e) {} }
+  function save() {
+    if (FUT.cloud && FUT.cloud.isCloud()) { FUT.cloud.saveProfile({ coins }); return; }
+    try { localStorage.setItem(KEY, String(coins)); } catch (e) {}
+  }
   function emit() { save(); listeners.forEach(fn => fn(coins)); }
 
   return {
@@ -26,6 +29,8 @@ FUT.wallet = (function () {
     add(n) { coins += n; emit(); },
     reset() { coins = START; emit(); },
     subscribe(fn) { listeners.push(fn); },
+    // Load the balance from your account (no save back)
+    hydrate(n) { coins = Math.max(0, n | 0); listeners.forEach(fn => fn(coins)); },
     format: n => n.toLocaleString("en-US")
   };
 })();

@@ -1,7 +1,8 @@
 /*
  * SQUAD STORES
- * FUT.createSquadStore({ key, ownedOnly }) makes a squad (formation + 11 player
- * ids) that notifies listeners on change and is remembered in localStorage.
+ * FUT.createSquadStore({ key, kind, ownedOnly }) makes a squad (formation + 11
+ * player ids) that notifies listeners on change. Guest: saved in localStorage.
+ * Logged in: saved to your account as squad `kind` ("real" / "fantasy").
  *
  *   FUT.store        — your real squad: only cards you own (FUT.club). Losing a
  *                      card removes it from the XI.
@@ -9,7 +10,7 @@
  */
 window.FUT = window.FUT || {};
 
-FUT.createSquadStore = function ({ key, ownedOnly }) {
+FUT.createSquadStore = function ({ key, kind, ownedOnly }) {
   const listeners = [];
   const byId = id => FUT.players.find(p => p.id === id) || null;
   const nameOf = id => (byId(id) || {}).name;
@@ -28,6 +29,7 @@ FUT.createSquadStore = function ({ key, ownedOnly }) {
   } catch (e) { /* storage unavailable — start fresh */ }
 
   function save() {
+    if (FUT.cloud && FUT.cloud.isCloud()) { FUT.cloud.saveSquad(kind, state); return; }
     try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) {}
   }
   function emit() { save(); listeners.forEach(fn => fn(get())); }
@@ -52,6 +54,16 @@ FUT.createSquadStore = function ({ key, ownedOnly }) {
   return {
     ownedOnly,
     get,
+    // Load a squad from your account (validated like a saved one; no save back)
+    hydrate(saved) {
+      state = { formation: FUT.DEFAULT_FORMATION, slots: Array(11).fill(null) };
+      if (saved && FUT.formations[saved.formation] && Array.isArray(saved.slots)) {
+        state.formation = saved.formation;
+        state.slots = saved.slots.slice(0, 11).map(id => (id && allowed(id) ? id : null));
+        while (state.slots.length < 11) state.slots.push(null);
+      }
+      listeners.forEach(fn => fn(get()));
+    },
     subscribe(fn) { listeners.push(fn); },
     // Same player in any version (e.g. Silver + TOTS) can only appear once in the XI.
     // Returns true if `id` clashes with a player in a slot other than `exceptSlot`.
@@ -77,5 +89,5 @@ FUT.createSquadStore = function ({ key, ownedOnly }) {
   };
 };
 
-FUT.store = FUT.createSquadStore({ key: "fut-squad-v1", ownedOnly: true });
-FUT.fantasyStore = FUT.createSquadStore({ key: "fut-fantasy-v1", ownedOnly: false });
+FUT.store = FUT.createSquadStore({ key: "fut-squad-v1", kind: "real", ownedOnly: true });
+FUT.fantasyStore = FUT.createSquadStore({ key: "fut-fantasy-v1", kind: "fantasy", ownedOnly: false });
